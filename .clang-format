@@ -26,7 +26,7 @@ ColumnLimit: '150'
 CompactNamespaces: 'false'
 ConstructorInitializerAllOnOneLineOrOnePerLine: 'true'
 Cpp11BracedListStyle: 'false'
-DerivePointerAlignment: 'true'
+DerivePointerAlignment: 'false'
 ExperimentalAutoDetectBinPacking: 'false'
 FixNamespaceComments: 'true'
 IncludeBlocks: Regroup
@@ -39,6 +39,7 @@ Language: Cpp
 MaxEmptyLinesToKeep: '2'
 NamespaceIndentation: Inner
 PointerAlignment: Right
+ReferenceAlignment: Left
 ReflowComments: 'true'
 SortIncludes: 'true'
 SortUsingDeclarations: 'true'
