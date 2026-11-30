@@ -407,8 +407,8 @@ class client : public std::enable_shared_from_this< client >
       // if( completion_ )
         // completion_( ec, message.empty() && ec ? ec.message() : message );
 
-      if( completion_ && message.empty() && ec )
-        throw ParaverKernelException( TErrorCode::downloadFailed, ec.message().c_str() );
+      if( ec )
+        throw ParaverKernelException( TErrorCode::downloadFailed, ec.message().c_str() + " " + message );
     }
 
   private:
