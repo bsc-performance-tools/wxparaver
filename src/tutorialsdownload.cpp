@@ -408,7 +408,10 @@ class client : public std::enable_shared_from_this< client >
         // completion_( ec, message.empty() && ec ? ec.message() : message );
 
       if( ec )
-        throw ParaverKernelException( TErrorCode::downloadFailed, ec.message().c_str() + " " + message );
+      {
+        std::string tmpMsg( ec.message() + " " + message );
+        throw ParaverKernelException( TErrorCode::downloadFailed, tmpMsg.c_str() );
+      }
     }
 
   private:
