@@ -39,10 +39,18 @@
 #include "tutorialsdownload.h"
 #include "wxparaverapp.h"
 
+#include <array>
+#include <boost/asio.hpp>
+#include <boost/asio/ssl/host_name_verification.hpp>
 #include <boost/asio/ssl.hpp>
 #include <boost/bind/bind.hpp>
+#include <boost/system/error_code.hpp>
+#include <fstream>
+#include <functional>
 #include <iostream>
 #include <istream>
+#include <memory>
+#include <openssl/ssl.h>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -55,26 +63,6 @@
 using boost::asio::ip::tcp;
 using namespace boost::placeholders;
 using std::stringstream;
-
-
-//#define OLD_BOOST 1
-//  TODO:
-//  - proper merge with previous
-// #ifndef OLD_BOOST
-
-#include <array>
-#include <boost/asio.hpp>
-#include <boost/asio/ssl.hpp>
-#include <boost/asio/ssl/host_name_verification.hpp>
-#include <boost/system/error_code.hpp>
-#include <fstream>
-#include <functional>
-#include <memory>
-#include <openssl/ssl.h>
-#include <sstream>
-#include <string>
-
-// #endif
 
 
 std::string TutorialsDownload::tutorialsListFile = "tutorials_list.xml";
@@ -131,214 +119,6 @@ void TutorialsProgress::updateInstall( int whichValue )
   dialog->Update( newValue );
 }
 
-// #ifdef OLD_BOOST
-// Download using client based on https://github.com/alexandruc/SimpleHttpsClient ( boost::ASIO )
-// class client
-// {
-//   public:
-//     client( boost::asio::io_service& io_service,
-//             boost::asio::ssl::context& context,
-//             const std::string& server,
-//             const std::string& path,
-//             ofstream& storeFile,
-//             TutorialsProgress *progress )
-//       : resolver_( io_service ), socket_( io_service, context ), store_( storeFile ), progress_( progress )
-//     {
-//       // Form the request. We specify the "Connection: close" header so that the
-//       // server will close the socket after transmitting the response. This will
-//       // allow us to treat all data up until the EOF as the content.
-//       std::ostream request_stream( &request_ );
-//       request_stream << "GET " << path << " HTTP/1.0\r\n";
-//       request_stream << "Host: " << server << "\r\n";
-//       request_stream << "Accept: */*\r\n";
-//       request_stream << "Connection: close\r\n\r\n";
-
-//       // Start an asynchronous resolve to translate the server and service names
-//       // into a list of endpoints.
-//       tcp::resolver::query query( server, "https" );
-//       resolver_.async_resolve( query,
-//                                boost::bind( &client::handle_resolve, this, boost::asio::placeholders::error, boost::asio::placeholders::iterator ) );
-//     }
-
-//   private:
-//     void handle_resolve( const boost::system::error_code& err, tcp::resolver::iterator endpoint_iterator )
-//     {
-//       if( !err )
-//       {
-//         socket_.set_verify_mode( boost::asio::ssl::verify_none );
-//         socket_.set_verify_callback( boost::bind( &client::verify_certificate, this, _1, _2 ) );
-
-//         boost::asio::async_connect( socket_.lowest_layer(),
-//                                     endpoint_iterator,
-//                                     boost::bind( &client::handle_connect, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     bool verify_certificate( bool preverified, boost::asio::ssl::verify_context& ctx )
-//     {
-//       // The verify callback can be used to check whether the certificate that is
-//       // being presented is valid for the peer. For example, RFC 2818 describes
-//       // the steps involved in doing this for HTTPS. Consult the OpenSSL
-//       // documentation for more details. Note that the callback is called once
-//       // for each certificate in the certificate chain, starting from the root
-//       // certificate authority.
-
-//       // Get subject name.
-//       char subject_name[ 256 ];
-//       X509 *cert = X509_STORE_CTX_get_current_cert( ctx.native_handle() );
-//       X509_NAME_oneline( X509_get_subject_name( cert ), subject_name, 256 );
-
-//       return preverified;
-//     }
-
-//     void handle_connect( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         socket_.async_handshake( boost::asio::ssl::stream_base::client,
-//                                  boost::bind( &client::handle_handshake, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     void handle_handshake( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         // The handshake was successful. Send the request.
-//         boost::asio::async_write( socket_, request_, boost::bind( &client::handle_write_request, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     void handle_write_request( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         // Read the response status line. The response_ streambuf will
-//         // automatically grow to accommodate the entire line. The growth may be
-//         // limited by passing a maximum size to the streambuf constructor.
-//         boost::asio::async_read_until( socket_,
-//                                        response_,
-//                                        "\r\n",
-//                                        boost::bind( &client::handle_read_status_line, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     void handle_read_status_line( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         // Check that response is OK.
-//         std::istream response_stream( &response_ );
-//         std::string http_version;
-//         response_stream >> http_version;
-//         unsigned int status_code;
-//         response_stream >> status_code;
-//         std::string status_message;
-//         std::getline( response_stream, status_message );
-//         if( !response_stream || http_version.substr( 0, 5 ) != "HTTP/" )
-//         {
-//           throw ParaverKernelException( TErrorCode::downloadFailed, "Invalid response" );
-//         }
-//         if( status_code != 200 )
-//         {
-//           stringstream tmpStr;
-//           tmpStr << status_code;
-//           throw ParaverKernelException( TErrorCode::downloadFailed, string( "Response returned with status code " + tmpStr.str() ).c_str() );
-//         }
-
-//         // Read the response headers, which are terminated by a blank line.
-//         boost::asio::async_read_until( socket_,
-//                                        response_,
-//                                        "\r\n\r\n",
-//                                        boost::bind( &client::handle_read_headers, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     void handle_read_headers( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         // Process the response headers.
-//         std::istream response_stream( &response_ );
-//         std::string header;
-//         while( std::getline( response_stream, header ) && header != "\r" )
-//         {
-//           if( !header.compare( 0, 15, "Content-Length:" ) )
-//           {
-//             stringstream tmpSstr( header.substr( 16 ) );
-//             tmpSstr >> totalBytes_;
-//             if( progress_ != nullptr )
-//               progress_->setCurrentDownloadSize( totalBytes_ );
-//           }
-//         }
-//         // Write whatever content we already have to output.
-//         if( response_.size() > 0 )
-//           store_ << &response_;
-
-//         // Start reading remaining data until EOF.
-//         boost::asio::async_read( socket_,
-//                                  response_,
-//                                  boost::asio::transfer_at_least( 1 ),
-//                                  boost::bind( &client::handle_read_content, this, boost::asio::placeholders::error ) );
-//       }
-//       else
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     void handle_read_content( const boost::system::error_code& err )
-//     {
-//       if( !err )
-//       {
-//         // Write all of the data that has been read so far.
-//         store_ << &response_;
-
-//         if( progress_ != nullptr )
-//           progress_->updateDownload( store_.tellp() );
-
-//         // Continue reading remaining data until EOF.
-//         boost::asio::async_read( socket_,
-//                                  response_,
-//                                  boost::asio::transfer_at_least( 1 ),
-//                                  boost::bind( &client::handle_read_content, this, boost::asio::placeholders::error ) );
-//       }
-//       else if( err != boost::asio::error::eof )
-//       {
-//         throw ParaverKernelException( TErrorCode::downloadFailed, err.message().c_str() );
-//       }
-//     }
-
-//     tcp::resolver resolver_;
-//     boost::asio::ssl::stream< boost::asio::ip::tcp::socket > socket_;
-//     boost::asio::streambuf request_;
-//     boost::asio::streambuf response_;
-//     ofstream& store_;
-//     int totalBytes_;
-//     TutorialsProgress *progress_;
-// };
-
-// #else // BOOST >= 1.88
 
 class client : public std::enable_shared_from_this< client >
 {
@@ -623,8 +403,11 @@ class client : public std::enable_shared_from_this< client >
 
       finished_ = true;
 
-      if( completion_ && message.empty() && ec )
+      // Kept commented lines for debugging purposes; only needs extra function passed as parameter in client construction.
+      // if( completion_ )
         // completion_( ec, message.empty() && ec ? ec.message() : message );
+
+      if( completion_ && message.empty() && ec )
         throw ParaverKernelException( TErrorCode::downloadFailed, ec.message().c_str() );
     }
 
@@ -650,7 +433,6 @@ class client : public std::enable_shared_from_this< client >
 
     bool finished_;
 };
-// #endif
 
 
 TutorialsDownload *TutorialsDownload::instance = nullptr;
@@ -848,54 +630,39 @@ bool TutorialsDownload::downloadTutorialsList() const
 
   try
   {
-// #ifdef OLD_BOOST
-
-//     boost::asio::ssl::context ctx( boost::asio::ssl::context::sslv23 );
-//     ctx.set_default_verify_paths();
-
-//     boost::asio::io_service io_service;
-//     client c( io_service, ctx, server, path, storeFile, nullptr );
-//     io_service.run();
-
-//     doneDownload = true;
-
-// #else // BOOST >= 1.88
-
     boost::asio::io_context io_context;
 
     boost::asio::ssl::context ssl_context( boost::asio::ssl::context::tls_client );
     ssl_context.set_default_verify_paths();
 
-    auto downloader = std::make_shared< client >( io_context,
-                                                  ssl_context,
-                                                  server,
-                                                  path,
-                                                  storeFile,
-                                                  nullptr,
-                                                  // []( const boost::system::error_code& ec, const std::string& message )
-                                                  // {
-                                                  //   if( ec )
-                                                  //   {
-                                                  //     // Handle download error.
-                                                  //     // Do not throw from this asynchronous callback.
-                                                  //     std::cerr << "Download failed: " << message << std::endl;
-                                                  //   }
-                                                  //   else
-                                                  //   {
-                                                  //     std::cout << "Download completed successfully." << std::endl;
-                                                  //   }
-                                                  // } );
-                                                  nullptr
-                                                  );
+    auto downloader = std::make_shared< client >( io_context, ssl_context, server, path, storeFile, nullptr, nullptr );
+
+    // auto downloader = std::make_shared< client >( io_context,
+    //                                               ssl_context,
+    //                                               server,
+    //                                               path,
+    //                                               storeFile,
+    //                                               nullptr,
+    //                                               []( const boost::system::error_code& ec, const std::string& message )
+    //                                               {
+    //                                                 if( ec )
+    //                                                 {
+    //                                                   // Debug download error.
+    //                                                   // Do not throw from this asynchronous callback.
+    //                                                   std::cerr << "Download failed: " << message << std::endl;
+    //                                                 }
+    //                                                 else
+    //                                                 {
+    //                                                   std::cout << "Download completed successfully." << std::endl;
+    //                                                 }
+    //                                               }
+    //                                             );
 
     downloader->start();
 
     io_context.run();
 
-    // TODO
     doneDownload = true;
-
-// #endif
   }
   catch( ParaverKernelException& e )
   {
@@ -916,7 +683,7 @@ bool TutorialsDownload::download( const TutorialData& whichTutorial, string& tut
 
   wxFileName outputFilePath( path );
   string downloadPath = ParaverConfig::getInstance()->getParaverConfigDir();
-  tutorialFile        = downloadPath + string( outputFilePath.GetFullName().mb_str() );
+  tutorialFile        = downloadPath + outputFilePath.GetFullName().ToStdString();
 #ifdef _WIN32
   wxString tmpHome;
   if( !wxparaverApp::mainWindow->getParaverHome( tmpHome ) )
@@ -935,50 +702,17 @@ bool TutorialsDownload::download( const TutorialData& whichTutorial, string& tut
   ofstream storeFile( tutorialFile.c_str() );
   try
   {
-// #  ifdef OLD_BOOST
-
-//     boost::asio::ssl::context ctx( boost::asio::ssl::context::sslv23 );
-//     ctx.set_default_verify_paths();
-
-//     boost::asio::io_service io_service;
-//     client c( io_service, ctx, std::string( server.mb_str() ), std::string( path.mb_str() ), storeFile, &progress );
-//     io_service.run();
-
-// #  else // BOOST >= 1.88
-
-
     boost::asio::io_context io_context;
 
     boost::asio::ssl::context ssl_context( boost::asio::ssl::context::tls_client );
     ssl_context.set_default_verify_paths();
 
-    auto downloader = std::make_shared< client >( io_context,
-                                                  ssl_context,
-                                                  std::string( server.mb_str() ),
-                                                  std::string( path.mb_str() ),
-                                                  storeFile,
-                                                  &progress,
-                                                  // []( const boost::system::error_code& ec, const std::string& message )
-                                                  // {
-                                                    // if( ec )
-                                                    // {
-                                                    //   // Handle download error.
-                                                    //   // Do not throw from this asynchronous callback.
-                                                    //   std::cerr << "Download failed: " << message << std::endl;
-                                                    // }
-                                                    // else
-                                                    // {
-                                                    //   std::cout << "Download completed successfully." << std::endl;
-                                                    // }
-                                                  // }
-                                                  nullptr
-                                                 );
+    auto downloader = std::make_shared< client >( io_context, ssl_context, server.ToStdString(), path.ToStdString(), storeFile, &progress, nullptr );
 
     downloader->start();
 
     io_context.run();
 
-// #  endif // OLD_BOOST
   }
   catch( ParaverKernelException& e )
   {
