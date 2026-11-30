@@ -635,28 +635,28 @@ bool TutorialsDownload::downloadTutorialsList() const
     boost::asio::ssl::context ssl_context( boost::asio::ssl::context::tls_client );
     ssl_context.set_default_verify_paths();
 
-    auto downloader = std::make_shared< client >( io_context, ssl_context, server, path, storeFile, nullptr, nullptr );
+    //auto downloader = std::make_shared< client >( io_context, ssl_context, server, path, storeFile, nullptr, nullptr );
 
-    // auto downloader = std::make_shared< client >( io_context,
-    //                                               ssl_context,
-    //                                               server,
-    //                                               path,
-    //                                               storeFile,
-    //                                               nullptr,
-    //                                               []( const boost::system::error_code& ec, const std::string& message )
-    //                                               {
-    //                                                 if( ec )
-    //                                                 {
-    //                                                   // Debug download error.
-    //                                                   // Do not throw from this asynchronous callback.
-    //                                                   std::cerr << "Download failed: " << message << std::endl;
-    //                                                 }
-    //                                                 else
-    //                                                 {
-    //                                                   std::cout << "Download completed successfully." << std::endl;
-    //                                                 }
-    //                                               }
-    //                                             );
+    auto downloader = std::make_shared< client >( io_context,
+                                                  ssl_context,
+                                                  server,
+                                                  path,
+                                                  storeFile,
+                                                  nullptr,
+                                                  []( const boost::system::error_code& ec, const std::string& message )
+                                                  {
+                                                    // if( ec )
+                                                    // {
+                                                    //   // Debug download error.
+                                                    //   // Do not throw from this asynchronous callback.
+                                                    //   std::cerr << "Download failed: " << message << std::endl;
+                                                    // }
+                                                    // else
+                                                    // {
+                                                    //   std::cout << "Download completed successfully." << std::endl;
+                                                    // }
+                                                  }
+                                                );
 
     downloader->start();
 
@@ -707,7 +707,22 @@ bool TutorialsDownload::download( const TutorialData& whichTutorial, string& tut
     boost::asio::ssl::context ssl_context( boost::asio::ssl::context::tls_client );
     ssl_context.set_default_verify_paths();
 
-    auto downloader = std::make_shared< client >( io_context, ssl_context, server.ToStdString(), path.ToStdString(), storeFile, &progress, nullptr );
+    // auto downloader = std::make_shared< client >( io_context, ssl_context, server.ToStdString(), path.ToStdString(), storeFile, &progress, nullptr );
+    auto downloader = std::make_shared< client >( io_context, ssl_context, server.ToStdString(), path.ToStdString(), storeFile, &progress,
+                                                  []( const boost::system::error_code& ec, const std::string& message )
+                                                  {
+                                                    // if( ec )
+                                                    // {
+                                                    //   // Debug download error.
+                                                    //   // Do not throw from this asynchronous callback.
+                                                    //   std::cerr << "Download failed: " << message << std::endl;
+                                                    // }
+                                                    // else
+                                                    // {
+                                                    //   std::cout << "Download completed successfully." << std::endl;
+                                                    // }
+                                                  }
+                                                );
 
     downloader->start();
 
