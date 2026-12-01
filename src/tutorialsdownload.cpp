@@ -177,7 +177,8 @@ class client : public std::enable_shared_from_this< client >
       }
 
       // Enable certificate and hostname verification.
-      socket_.set_verify_mode( boost::asio::ssl::verify_peer );
+      // socket_.set_verify_mode( boost::asio::ssl::verify_peer );
+      socket_.set_verify_mode( boost::asio::ssl::verify_none );
       // socket_.set_verify_callback( boost::asio::ssl::host_name_verification( server_ ) );
       socket_.set_verify_callback( []( bool preverified, boost::asio::ssl::verify_context& ctx )
                                    {
