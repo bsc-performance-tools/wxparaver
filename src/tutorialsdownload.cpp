@@ -178,7 +178,20 @@ class client : public std::enable_shared_from_this< client >
 
       // Enable certificate and hostname verification.
       socket_.set_verify_mode( boost::asio::ssl::verify_peer );
-      socket_.set_verify_callback( boost::asio::ssl::host_name_verification( server_ ) );
+      // socket_.set_verify_callback( boost::asio::ssl::host_name_verification( server_ ) );
+      socket_.set_verify_callback( []( bool preverified, boost::asio::ssl::verify_context& ctx )
+                                   {
+                                     X509 *cert = X509_STORE_CTX_get_current_cert( ctx.native_handle() );
+                         
+                                     //  int error = X509_STORE_CTX_get_error( ctx.native_handle() );                         
+                                     if ( cert )
+                                     {
+                                      char subject_name[ 512 ] = {};
+                                      X509_NAME_oneline( X509_get_subject_name( cert ), subject_name, sizeof( subject_name ) );
+                                     }
+
+                                     return preverified;
+                                   } );
 
       // Set TLS Server Name Indication (SNI).
       if( SSL_set_tlsext_host_name( socket_.native_handle(), server_.c_str() ) != 1 )
