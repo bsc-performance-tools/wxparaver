@@ -20,6 +20,21 @@
 #
 #     HAVE_BOOST_DATE_TIME
 #
+# BUGS
+#
+#   (1) The library link test only checks that a library of that name links
+#   a trivial program (calling exit or main), not a symbol from the Boost
+#   component. Real Boost installations are found correctly, but an empty,
+#   wrong-architecture, or ABI-incompatible library would also be accepted,
+#   and the problem would only show up when the project is built. [Rating:
+#   minor]
+#
+#   (2) Private shell variables such as CPPFLAGS_SAVED, LDFLAGS_SAVED, and
+#   BOOSTLIBDIR lack an ax_ prefix. They share configure's shell namespace
+#   with callers and other macros, so they may collide with variables of the
+#   same name. These variables should use macro-specific ax_ names. [Rating:
+#   minor]
+#
 # LICENSE
 #
 #   Copyright (c) 2008 Thomas Porschberg <thomas@randspringer.de>
@@ -30,7 +45,7 @@
 #   and this notice are preserved. This file is offered as-is, without any
 #   warranty.
 
-#serial 22
+#serial 24
 
 AC_DEFUN([AX_BOOST_DATE_TIME],
 [
@@ -100,7 +115,7 @@ AC_DEFUN([AX_BOOST_DATE_TIME],
 
             fi
             if test "x$ax_lib" = "x"; then
-                AC_MSG_ERROR(Could not find a version of the library!)
+                AC_MSG_ERROR(Could not find a version of the Boost::Date_Time library!)
             fi
 			if test "x$link_date_time" != "xyes"; then
 				AC_MSG_ERROR(Could not link against $ax_lib !)
