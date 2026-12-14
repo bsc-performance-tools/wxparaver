@@ -104,6 +104,15 @@ void SessionSaver::SaveSession( wxString onFile, const vector< Trace * > &traces
           vTimelines.push_back( *itWin );
       }
 
+      // If the trace has no windows, its cfg is not saved.
+      if( vTimelines.empty() && vHistograms.empty() )
+      {
+        // A cfg from an earlier save of this session would otherwise stay.
+        if( cfgFileName.FileExists() )
+          wxRemoveFile( cfgFileName.GetFullPath() );
+        continue;
+      }
+
       // TODO: search for each linked properties manager in the timelines and histograms vectors
       CFGS4DLinkedPropertiesManager dummyManager;
       vector< CFGS4DLinkedPropertiesManager > dummyList;
@@ -150,7 +159,8 @@ void SessionSaver::LoadSession( wxString whichFile )
           traceFileNameInFile.MakeAbsolute( wxFileName::GetHomeDir() );
           wxFileName cfgFileName( dirName.GetFullPath() + wxFileName::GetPathSeparator() + traceFileNameInFile.GetFullName() + wxT( ".cfg" ) );
 
-          wxparaverApp::mainWindow->DoLoadCFG( string( cfgFileName.GetFullPath().mb_str() ), tmpTrace );
+          if( cfgFileName.FileExists() )
+            wxparaverApp::mainWindow->DoLoadCFG( string( cfgFileName.GetFullPath().mb_str() ), tmpTrace );
         }
       }
     }
