@@ -70,7 +70,7 @@ BEGIN_EVENT_TABLE( ProgressListDialog, wxDialog )
 // clang-format off
 ////@begin ProgressListDialog event table entries
   EVT_CLOSE( ProgressListDialog::OnCloseWindow )
-  EVT_BUTTON( ID_BUTTON_CANCEL_ALL, ProgressListDialog::OnButtonCancelAllClick )
+  EVT_BUTTON( wxID_CANCEL, ProgressListDialog::OnCancelClick )
 ////@end ProgressListDialog event table entries
 // clang-format on
 
@@ -192,7 +192,7 @@ void ProgressListDialog::CreateControls()
   wxStaticLine* itemStaticLine6 = new wxStaticLine( itemDialog1, wxID_STATIC, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
   itemBoxSizer2->Add(itemStaticLine6, 0, wxGROW|wxLEFT|wxRIGHT|wxTOP, 5);
 
-  cancelAllButton = new wxButton( itemDialog1, ID_BUTTON_CANCEL_ALL, _("Cancel all"), wxDefaultPosition, wxDefaultSize, 0 );
+  cancelAllButton = new wxButton( itemDialog1, wxID_CANCEL, _("Cancel all"), wxDefaultPosition, wxDefaultSize, 0 );
   itemBoxSizer2->Add(cancelAllButton, 0, wxALIGN_RIGHT|wxALL, 5);
 
 ////@end ProgressListDialog content construction
@@ -254,9 +254,9 @@ void ProgressListDialog::OnCloseWindow( wxCloseEvent& event )
 
 
 /*!
- * wxEVT_COMMAND_BUTTON_CLICKED event handler for ID_BUTTON_CANCEL_ALL
+ * wxEVT_COMMAND_BUTTON_CLICKED event handler for wxID_CANCEL
  */
-void ProgressListDialog::OnButtonCancelAllClick( wxCommandEvent& event )
+void ProgressListDialog::OnCancelClick( wxCommandEvent& event )
 {
   cancelEverything();
 }
@@ -368,6 +368,8 @@ void ProgressListDialog::addRow( void* key, const wxString& title )
 
   // Keeps its space when hidden, so all gauges have the same length.
   newRow.cancelButton = new wxButton( newRow.panel, wxID_ANY, _( "Cancel" ) );
+  // Keeps the focus in "Cancel all": a disabled or hidden button loses it, and Escape needs it.
+  newRow.cancelButton->SetCanFocus( false );
   newRow.cancelButton->Bind( wxEVT_BUTTON,
                              [ this, key ]( wxCommandEvent& )
                              {

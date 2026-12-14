@@ -54697,7 +54697,7 @@ If unchecked the above event  type/name will be used."</string>
             </document>
             <document>
               <string name="proxy-type">"wbButtonProxy"</string>
-              <string name="event-handler-0">"wxEVT_COMMAND_BUTTON_CLICKED|OnButtonCancelAllClick|NONE||ProgressListDialog"</string>
+              <string name="event-handler-0">"wxEVT_COMMAND_BUTTON_CLICKED|OnCancelClick|NONE||ProgressListDialog"</string>
               <string name="filename">""</string>
               <string name="icon-name">"dialogcontrol"</string>
               <string name="identifier">"itemButton5"</string>
@@ -54729,8 +54729,8 @@ If unchecked the above event  type/name will be used."</string>
               <long name="proxy-Height">-1</long>
               <string name="proxy-Help text">""</string>
               <bool name="proxy-Hidden">0</bool>
-              <string name="proxy-Id name">"ID_BUTTON_CANCEL_ALL"</string>
-              <long name="proxy-Id value">10609</long>
+              <string name="proxy-Id name">"wxID_CANCEL"</string>
+              <long name="proxy-Id value">5101</long>
               <string name="proxy-Implementation filename">""</string>
               <string name="proxy-Label">"Cancel all"</string>
               <string name="proxy-Member variable name">"cancelAllButton"</string>
@@ -54759,7 +54759,7 @@ If unchecked the above event  type/name will be used."</string>
               <bool name="proxy-wxWANTS_CHARS">0</bool>
               <long name="proxy-X">-1</long>
               <long name="proxy-Y">-1</long>
-              <string name="title">"wxButton: ID_BUTTON_CANCEL_ALL"</string>
+              <string name="title">"wxButton: wxID_CANCEL"</string>
               <long name="title-mode">0</long>
               <string name="type">"dialog-control-document"</string>
             </document>

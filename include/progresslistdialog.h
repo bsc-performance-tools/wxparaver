@@ -64,7 +64,6 @@ class ProgressController;
 ////@begin control identifiers
 #define ID_PROGRESSLISTDIALOG 10607
 #define ID_SCROLLEDWINDOW_PROGRESS_ROWS 10608
-#define ID_BUTTON_CANCEL_ALL 10609
 #define SYMBOL_PROGRESSLISTDIALOG_STYLE wxCAPTION|wxRESIZE_BORDER|wxSYSTEM_MENU|wxCLOSE_BOX|wxTAB_TRAVERSAL
 #define SYMBOL_PROGRESSLISTDIALOG_TITLE _("Drawing windows")
 #define SYMBOL_PROGRESSLISTDIALOG_IDNAME ID_PROGRESSLISTDIALOG
@@ -124,8 +123,8 @@ class ProgressListDialog : public wxDialog
   /// wxEVT_CLOSE_WINDOW event handler for ID_PROGRESSLISTDIALOG
   void OnCloseWindow( wxCloseEvent& event );
 
-  /// wxEVT_COMMAND_BUTTON_CLICKED event handler for ID_BUTTON_CANCEL_ALL
-  void OnButtonCancelAllClick( wxCommandEvent& event );
+  /// wxEVT_COMMAND_BUTTON_CLICKED event handler for wxID_CANCEL
+  void OnCancelClick( wxCommandEvent& event );
 
   ////@end ProgressListDialog event handler declarations
     // clang-format on
